@@ -1,41 +1,17 @@
 import { apiClient } from "./client";
-import {
-  ApiResponse,
-  AuthResultDto,
-  ChangePasswordRequestDto,
-  LoginRequestDto,
-  RefreshTokenRequestDto,
-  RegisterRequestDto,
-  UserProfileDto,
-} from "@/types";
+import { ApiResponse, CognitoSyncRequestDto, UserProfileDto } from "@/types";
 
+// Đăng ký, đăng nhập, refresh, đăng xuất, đổi mật khẩu đều gọi thẳng Cognito (xem lib/cognito-auth.ts).
+// Backend chỉ còn đồng bộ user và trả hồ sơ.
 export const authService = {
-  async register(payload: RegisterRequestDto) {
-    const res = await apiClient.post<ApiResponse<AuthResultDto>>("/auth/register", payload);
+  /** Tạo/liên kết user trong DB từ ID token Cognito, trả hồ sơ có id và role. */
+  async syncCognitoUser(payload: CognitoSyncRequestDto) {
+    const res = await apiClient.post<ApiResponse<UserProfileDto>>("/auth/cognito/sync", payload);
     return res.data.data;
-  },
-
-  async login(payload: LoginRequestDto) {
-    const res = await apiClient.post<ApiResponse<AuthResultDto>>("/auth/login", payload);
-    return res.data.data;
-  },
-
-  async refresh(payload: RefreshTokenRequestDto) {
-    const res = await apiClient.post<ApiResponse<AuthResultDto>>("/auth/refresh", payload);
-    return res.data.data;
-  },
-
-  async logout(payload: RefreshTokenRequestDto) {
-    await apiClient.post<ApiResponse<null>>("/auth/logout", payload);
   },
 
   async getProfile() {
     const res = await apiClient.get<ApiResponse<UserProfileDto>>("/users/me");
     return res.data.data;
-  },
-
-  async changePassword(payload: ChangePasswordRequestDto) {
-    const res = await apiClient.put<ApiResponse<null>>("/users/me/password", payload);
-    return res.data.message;
   },
 };

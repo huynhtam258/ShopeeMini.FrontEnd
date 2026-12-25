@@ -11,10 +11,10 @@ import { useCartStore } from "@/store/cart.store";
 import { AddCartItemDto, UpdateCartItemDto } from "@/types";
 
 export function useCart() {
-  const accessToken = useAuthStore((s) => s.accessToken);
+  const isLoggedIn = useAuthStore((s) => !!s.user);
   const role = useAuthStore((s) => s.user?.role);
   const setSummary = useCartStore((s) => s.setSummary);
-  const enabled = !!accessToken && role === "User";
+  const enabled = isLoggedIn && role === "User";
 
   const query = useQuery({
     queryKey: queryKeys.cart,

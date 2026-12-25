@@ -12,11 +12,11 @@ import { NotificationQuery } from "@/types";
 const POLL_INTERVAL_MS = 20_000;
 
 export function useNotifications(query: NotificationQuery) {
-  const accessToken = useAuthStore((s) => s.accessToken);
+  const isLoggedIn = useAuthStore((s) => !!s.user);
   return useQuery({
     queryKey: queryKeys.notifications(query),
     queryFn: () => notificationService.list(query),
-    enabled: !!accessToken,
+    enabled: isLoggedIn,
     placeholderData: (prev) => prev,
     refetchInterval: POLL_INTERVAL_MS,
   });
@@ -24,14 +24,14 @@ export function useNotifications(query: NotificationQuery) {
 
 /** Polls unread notifications in the background and toasts newly arrived ones. */
 export function useNotificationWatcher() {
-  const accessToken = useAuthStore((s) => s.accessToken);
+  const isLoggedIn = useAuthStore((s) => !!s.user);
   const queryClient = useQueryClient();
   const seenIds = useRef<Set<number> | null>(null);
 
   const query = useQuery({
     queryKey: queryKeys.notifications({ isRead: false, page: 1, pageSize: 10 }),
     queryFn: () => notificationService.list({ isRead: false, page: 1, pageSize: 10 }),
-    enabled: !!accessToken,
+    enabled: isLoggedIn,
     refetchInterval: POLL_INTERVAL_MS,
   });
 

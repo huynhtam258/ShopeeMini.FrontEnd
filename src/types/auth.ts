@@ -12,24 +12,14 @@ export interface LoginRequestDto {
   password: string;
 }
 
-export interface RefreshTokenRequestDto {
-  refreshToken: string;
-}
-
 export interface ChangePasswordRequestDto {
   currentPassword: string;
   newPassword: string;
 }
 
-export interface AuthResultDto {
-  userId: number;
-  email: string;
-  fullName: string;
-  role: UserRole;
-  accessToken: string;
-  accessTokenExpiresAt: string;
-  refreshToken: string;
-  refreshTokenExpiresAt: string;
+/** Body của POST /api/auth/cognito/sync. */
+export interface CognitoSyncRequestDto {
+  idToken: string;
 }
 
 export interface UserProfileDto {

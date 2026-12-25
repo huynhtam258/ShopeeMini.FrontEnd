@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
+import { AuthSessionProvider } from "@/providers/auth-session-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-background">
         <QueryProvider>
           <TooltipProvider>
-            {children}
+            <AuthSessionProvider>{children}</AuthSessionProvider>
             <Toaster position="top-right" richColors />
           </TooltipProvider>
         </QueryProvider>

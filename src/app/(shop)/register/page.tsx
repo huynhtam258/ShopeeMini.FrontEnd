@@ -90,7 +90,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Mật khẩu</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="Tối thiểu 6 ký tự" {...field} />
+                      <Input type="password" placeholder="Tối thiểu 8 ký tự" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

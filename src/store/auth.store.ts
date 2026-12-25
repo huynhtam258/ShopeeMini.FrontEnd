@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { AuthResultDto, UserRole } from "@/types";
+import { UserProfileDto, UserRole } from "@/types";
 
 export interface AuthUser {
   id: number;
@@ -9,53 +9,50 @@ export interface AuthUser {
   role: UserRole;
 }
 
+/**
+ * Chỉ giữ thông tin hiển thị của user. Token do Amplify quản lý (cookie), không lưu ở đây.
+ * `user != null` nghĩa là đã đăng nhập Cognito và đã đồng bộ với backend (POST /auth/cognito/sync).
+ */
 interface AuthState {
   user: AuthUser | null;
-  accessToken: string | null;
-  refreshToken: string | null;
   hasHydrated: boolean;
-  setAuthResult: (result: AuthResultDto) => void;
-  setTokens: (accessToken: string, refreshToken: string) => void;
+  setUser: (profile: UserProfileDto) => void;
   updateProfile: (partial: Partial<AuthUser>) => void;
   clear: () => void;
   setHasHydrated: (state: boolean) => void;
+}
+
+// Key cũ lưu cả accessToken/refreshToken của luồng JWT tự phát hành: xóa đi cho sạch.
+const LEGACY_STORAGE_KEY = "shopeemini-auth";
+if (typeof window !== "undefined") {
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
-      accessToken: null,
-      refreshToken: null,
       hasHydrated: false,
-      setAuthResult: (result) =>
+      setUser: (profile) =>
         set({
           user: {
-            id: result.userId,
-            email: result.email,
-            fullName: result.fullName,
-            role: result.role,
+            id: profile.id,
+            email: profile.email,
+            fullName: profile.fullName,
+            role: profile.role,
           },
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
         }),
-      setTokens: (accessToken, refreshToken) =>
-        set({ accessToken, refreshToken }),
       updateProfile: (partial) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...partial } : state.user,
         })),
-      clear: () => set({ user: null, accessToken: null, refreshToken: null }),
+      clear: () => set({ user: null }),
       setHasHydrated: (state) => set({ hasHydrated: state }),
     }),
     {
-      name: "shopeemini-auth",
+      name: "shopeemini-auth-v2",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        user: state.user,
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
-      }),
+      partialize: (state) => ({ user: state.user }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
